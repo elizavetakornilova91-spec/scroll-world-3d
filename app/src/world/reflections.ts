@@ -52,7 +52,7 @@ const WetRoadReflectorShader = {
     }
 
     void main() {
-      vec2 tiledUv = vUv * vec2(2.0, 12.0);
+      vec2 tiledUv = vUv * vec2(2.0, 26.0);
       vec3 asphalt = texture2D(tAsphalt, tiledUv).rgb;
       float puddle = texture2D(tPuddle, tiledUv).r;
 

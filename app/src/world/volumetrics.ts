@@ -82,14 +82,14 @@ export function createVolumetricsAndRain(lampPositions: LampPosition[]): Volumet
     disposables.push(mat);
   });
 
-  // Heavy rain streaks using InstancedMesh
+  // Heavy rain streaks using InstancedMesh across the extended NYC avenue
   const rand = createSeededRandom(909);
-  const rainCount = 1900;
+  const rainCount = 2800;
   const rainGeo = new THREE.BoxGeometry(0.018, 1.35, 0.018);
   const rainMat = new THREE.MeshBasicMaterial({
     color: 0xaad4ff,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.34,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
@@ -109,13 +109,71 @@ export function createVolumetricsAndRain(lampPositions: LampPosition[]): Volumet
 
   for (let i = 0; i < rainCount; i++) {
     drops.push({
-      x: (rand() - 0.5) * 32,
-      y: rand() * 24,
+      x: (rand() - 0.5) * 34,
+      y: rand() * 26,
       z: STREET_Z_START - rand() * STREET_LENGTH,
       speed: 22 + rand() * 14,
       len: 0.7 + rand() * 1.1,
     });
   }
+
+  // Rising NYC manhole steam plumes
+  const steamVentZs = [-48, -112, -162, -198, -238, -276];
+  const steamPuffsPerVent = 14;
+  const steamCount = steamVentZs.length * steamPuffsPerVent;
+  const steamGeo = new THREE.PlaneGeometry(2.8, 2.8);
+  const steamMat = new THREE.MeshBasicMaterial({
+    color: 0x8fb4d8,
+    transparent: true,
+    opacity: 0.09,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const steamMesh = new THREE.InstancedMesh(steamGeo, steamMat, steamCount);
+  disposables.push(steamGeo, steamMat);
+
+  interface SteamPuff {
+    baseX: number;
+    baseZ: number;
+    age: number;
+    life: number;
+    driftX: number;
+    rot: number;
+  }
+  const steamPuffs: SteamPuff[] = [];
+  steamVentZs.forEach((vz, vi) => {
+    const bx = vi % 2 === 0 ? -1.4 : 1.5;
+    for (let p = 0; p < steamPuffsPerVent; p++) {
+      steamPuffs.push({
+        baseX: bx + (rand() - 0.5) * 0.5,
+        baseZ: vz + (rand() - 0.5) * 0.5,
+        age: rand() * 4.5,
+        life: 3.5 + rand() * 2.5,
+        driftX: (rand() - 0.35) * 0.65,
+        rot: rand() * Math.PI * 2,
+      });
+    }
+  });
+
+  const updateSteam = (dt: number): void => {
+    for (let i = 0; i < steamCount; i++) {
+      const s = steamPuffs[i];
+      s.age += dt;
+      if (s.age > s.life) {
+        s.age = 0;
+      }
+      const t = s.age / s.life;
+      const scale = 0.55 + t * 1.9;
+      dummy.position.set(s.baseX + s.driftX * t * 2.2, 0.4 + t * 4.6, s.baseZ);
+      dummy.rotation.set(-0.18, s.rot + t * 0.4, 0);
+      dummy.scale.set(scale, scale, 1);
+      dummy.updateMatrix();
+      steamMesh.setMatrixAt(i, dummy.matrix);
+    }
+    steamMesh.instanceMatrix.needsUpdate = true;
+  };
+  updateSteam(0);
+  group.add(steamMesh);
 
   const updateRain = (dt: number): void => {
     for (let i = 0; i < rainCount; i++) {
@@ -123,8 +181,8 @@ export function createVolumetricsAndRain(lampPositions: LampPosition[]): Volumet
       d.y -= d.speed * dt;
       d.x -= dt * 1.6;
       if (d.y < 0.05) {
-        d.y = 22 + rand() * 4;
-        d.x = (rand() - 0.5) * 32;
+        d.y = 24 + rand() * 4;
+        d.x = (rand() - 0.5) * 34;
         d.z = STREET_Z_START - rand() * STREET_LENGTH;
       }
       if (d.z < STREET_Z_END) d.z = STREET_Z_START;
@@ -150,6 +208,7 @@ export function createVolumetricsAndRain(lampPositions: LampPosition[]): Volumet
       for (const mesh of shaftMeshes) {
         mesh.visible = enabled;
       }
+      steamMesh.visible = enabled;
       for (const mat of shaftMaterials) {
         mat.uniforms.uIntensity.value = enabled ? storedStrength : 0.0;
       }
@@ -169,6 +228,9 @@ export function createVolumetricsAndRain(lampPositions: LampPosition[]): Volumet
       }
       if (rainMesh.visible) {
         updateRain(dt);
+      }
+      if (steamMesh.visible) {
+        updateSteam(dt);
       }
     },
     dispose: () => {

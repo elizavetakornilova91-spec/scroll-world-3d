@@ -489,12 +489,14 @@ function createCarScratchPBR(): ProceduralPBRSet {
 
 function createSignTextures(): THREE.CanvasTexture[] {
   const configs = [
-    { text: 'NOIR 24', sub: 'COFFEE & BAR', bg: '#130c18', fg: '#ff8a5b', accent: '#ffd166' },
-    { text: 'ARCADE', sub: 'OPEN LATE', bg: '#091620', fg: '#5ce1e6', accent: '#7ce8ff' },
-    { text: 'MOTEL', sub: 'VACANCY', bg: '#1b0d14', fg: '#ff5d8f', accent: '#ffb3c6' },
-    { text: 'RAMEN', sub: 'MIDNIGHT', bg: '#1c1408', fg: '#ffbe55', accent: '#fff1c1' },
-    { text: 'CINEMA', sub: '35MM', bg: '#121024', fg: '#b388ff', accent: '#e0d4ff' },
-    { text: 'GARAGE', sub: '24H', bg: '#0c1d18', fg: '#4ef0b8', accent: '#b7ffe6' },
+    { text: 'BROADWAY', sub: 'THEATER DISTRICT', bg: '#130c18', fg: '#ffd166', accent: '#ff8a5b' },
+    { text: 'TIMES SQ', sub: '42ND ST · 24H', bg: '#091620', fg: '#5ce1e6', accent: '#ff5d8f' },
+    { text: 'SUBWAY', sub: 'DOWNTOWN · A C E', bg: '#081812', fg: '#4ef0b8', accent: '#e8fff5' },
+    { text: 'JAZZ', sub: 'BLUE NOTE · LIVE', bg: '#121024', fg: '#63d2ff', accent: '#b388ff' },
+    { text: 'DINER', sub: 'OPEN ALL NIGHT', bg: '#1c1208', fg: '#ff8a5b', accent: '#ffd166' },
+    { text: 'HOTEL', sub: 'MANHATTAN', bg: '#1b0d14', fg: '#ff5d8f', accent: '#ffb3c6' },
+    { text: 'CINEMA', sub: '35MM MIDNIGHT', bg: '#140f26', fg: '#b388ff', accent: '#7ce8ff' },
+    { text: 'EMPIRE', sub: '5TH AVENUE', bg: '#0e1726', fg: '#ffbe55', accent: '#63d2ff' },
   ];
 
   return configs.map((cfg) => {

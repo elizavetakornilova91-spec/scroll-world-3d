@@ -28,13 +28,13 @@ function init(): void {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x060b14);
-  scene.fog = new THREE.FogExp2(0x08101c, 0.0115);
+  scene.fog = new THREE.FogExp2(0x08101c, 0.0078);
 
   const camera = new THREE.PerspectiveCamera(
     52,
     window.innerWidth / Math.max(1, window.innerHeight),
     0.1,
-    260,
+    520,
   );
 
   // Night cool-shadow ambient + warm accent key light
@@ -46,7 +46,7 @@ function init(): void {
   scene.add(moonLight);
 
   // Distant neon city horizon glow backdrop
-  const skyDomeGeo = new THREE.SphereGeometry(190, 24, 16);
+  const skyDomeGeo = new THREE.SphereGeometry(460, 24, 16);
   const skyDomeMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
